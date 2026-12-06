@@ -84,7 +84,10 @@ desktop_contains_file (CajaDirectory *directory,
         return TRUE;
     }
 
-    return file->details->directory == directory;
+    /* The desktop's own file object (x-caja-desktop:///) is not an
+     * item on the desktop. */
+    return file->details->directory == directory &&
+           !caja_file_is_self_owned (file);
 }
 
 static guint
