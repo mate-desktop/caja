@@ -729,7 +729,6 @@ location_button_clicked_callback (GtkWidget         *widget,
                       G_CALLBACK (menu_deactivate_callback),
                       loop);
 
-    gtk_grab_add (popup);
     gtk_menu_popup_at_widget (GTK_MENU (popup),
                               widget,
                               GDK_GRAVITY_SOUTH_WEST,
