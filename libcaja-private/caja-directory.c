@@ -951,7 +951,7 @@ void
 caja_directory_notify_files_changed (GList *files)
 {
     GHashTable *changed_lists;
-    GList *node;
+    GList *node, *unknown_files = NULL;
     GFile *location = NULL;
     CajaFile *file = NULL;
 
@@ -979,10 +979,37 @@ caja_directory_notify_files_changed (GList *files)
                                      file->details->directory,
                                      file);
         }
+        else
+        {
+            CajaDirectory *directory;
+
+            /* A change for a file we don't know yet. Some file systems
+             * report a newly created file only as changed, e.g. NFSv4
+             * when the server's change attribute did not advance, so
+             * treat it as added if its directory is monitored.
+             */
+            directory = get_parent_directory_if_exists (location);
+            if (directory != NULL)
+            {
+                if (caja_directory_is_file_list_monitored (directory))
+                {
+                    unknown_files = g_list_prepend (unknown_files,
+                                                    g_object_ref (location));
+                }
+                caja_directory_unref (directory);
+            }
+        }
     }
     /* Now send out the changed signals. */
     g_hash_table_foreach (changed_lists, call_files_changed_unref_free_list, NULL);
     g_hash_table_destroy (changed_lists);
+
+    if (unknown_files != NULL)
+    {
+        unknown_files = g_list_reverse (unknown_files);
+        caja_directory_notify_files_added (unknown_files);
+        g_list_free_full (unknown_files, g_object_unref);
+    }
 }
 
 void
