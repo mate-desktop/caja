@@ -1744,6 +1744,12 @@ caja_application_load_session (CajaApplication *application)
                         GFile *location;
 
                         uri = xmlGetProp (bookmark_node, (const xmlChar *) "uri");
+                        if (uri == NULL || *uri == '\0' )
+                        {
+                            xmlFree (uri);
+                            continue;
+                        }
+
                         name = xmlGetProp (bookmark_node, (const xmlChar *) "name");
                         has_custom_name = xmlHasProp (bookmark_node, (const xmlChar *) "has_custom_name") ? TRUE : FALSE;
                         icon_str = xmlGetProp (bookmark_node, (const xmlChar *) "icon");
@@ -1791,16 +1797,17 @@ caja_application_load_session (CajaApplication *application)
                 type = xmlGetProp (node, (const xmlChar *) "type");
                 if (type == NULL)
                 {
-                    g_message ("empty type node while parsing session data");
+                    g_message ("missing type attribute while parsing session data");
                     bail = TRUE;
                     continue;
                 }
 
                 location_uri = xmlGetProp (node, (const xmlChar *) "location");
-                if (location_uri == NULL)
+                if (location_uri == NULL || *location_uri == '\0')
                 {
-                    g_message ("empty location node while parsing session data");
+                    g_message ("missing or empty location attribute while parsing session data");
                     bail = TRUE;
+                    xmlFree (location_uri);
                     xmlFree (type);
                     continue;
                 }
