@@ -661,6 +661,17 @@ caja_column_chooser_get_settings (CajaColumnChooser *chooser,
     *column_order = get_column_names (chooser, FALSE);
 }
 
+/* Makes @label the label of the list of columns. */
+void
+caja_column_chooser_set_label (CajaColumnChooser *chooser,
+                               GtkLabel          *label)
+{
+    g_return_if_fail (CAJA_IS_COLUMN_CHOOSER (chooser));
+    g_return_if_fail (GTK_IS_LABEL (label));
+
+    gtk_label_set_mnemonic_widget (label, GTK_WIDGET (chooser->details->view));
+}
+
 GtkWidget *
 caja_column_chooser_new (CajaFile *file)
 {
