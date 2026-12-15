@@ -66,5 +66,7 @@ void       caja_column_chooser_set_settings    (CajaColumnChooser   *chooser,
 void       caja_column_chooser_get_settings    (CajaColumnChooser *chooser,
         char                  ***visible_columns,
         char                  ***column_order);
+void       caja_column_chooser_set_label       (CajaColumnChooser *chooser,
+        GtkLabel                *label);
 
 #endif /* CAJA_COLUMN_CHOOSER_H */

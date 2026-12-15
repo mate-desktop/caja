@@ -565,6 +565,9 @@ caja_file_management_properties_dialog_setup_list_column_page (GtkBuilder *build
     box = GTK_WIDGET (gtk_builder_get_object (builder, "list_columns_vbox"));
 
     gtk_box_pack_start (GTK_BOX (box), chooser, TRUE, TRUE, 0);
+
+    caja_column_chooser_set_label (CAJA_COLUMN_CHOOSER (chooser),
+                                   GTK_LABEL (gtk_builder_get_object (builder, "label33")));
 }
 
 static void

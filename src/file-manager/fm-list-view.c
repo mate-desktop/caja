@@ -3096,6 +3096,8 @@ create_column_editor (FMListView *view)
 
     column_chooser = caja_column_chooser_new (file);
     gtk_widget_set_margin_start (column_chooser, 12);
+    caja_column_chooser_set_label (CAJA_COLUMN_CHOOSER (column_chooser),
+                                   GTK_LABEL (label));
     gtk_widget_show (column_chooser);
     gtk_box_pack_start (GTK_BOX (box), column_chooser, TRUE, TRUE, 0);
 
