@@ -10107,6 +10107,21 @@ caja_icon_container_accessible_selection_interface_init (AtkSelectionIface *ifac
     iface->select_all_selection = caja_icon_container_accessible_select_all_selection;
 }
 
+static AtkStateSet *
+caja_icon_container_accessible_ref_state_set (AtkObject *accessible)
+{
+    AtkStateSet *state_set;
+
+    state_set = ATK_OBJECT_CLASS (accessible_parent_class)->ref_state_set (accessible);
+
+    if (gtk_accessible_get_widget (GTK_ACCESSIBLE (accessible)) != NULL)
+    {
+        atk_state_set_add_state (state_set, ATK_STATE_MULTISELECTABLE);
+    }
+
+    return state_set;
+}
+
 static gint
 caja_icon_container_accessible_get_n_children (AtkObject *accessible)
 {
@@ -10257,6 +10272,7 @@ caja_icon_container_accessible_class_init (CajaIconContainerAccessibleClass *kla
 
     gobject_class->finalize = caja_icon_container_accessible_finalize;
 
+    atk_class->ref_state_set = caja_icon_container_accessible_ref_state_set;
     atk_class->get_n_children = caja_icon_container_accessible_get_n_children;
     atk_class->ref_child = caja_icon_container_accessible_ref_child;
     atk_class->initialize = caja_icon_container_accessible_initialize;
