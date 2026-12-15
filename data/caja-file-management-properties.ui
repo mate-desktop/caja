@@ -1286,6 +1286,11 @@
                               <object class="GtkComboBoxText" id="captions_0_combobox">
                                 <property name="visible">True</property>
                                 <property name="can-focus">False</property>
+                                <child internal-child="accessible">
+                                  <object class="AtkObject" id="captions_0_combobox-atkobject">
+                                    <property name="AtkObject::accessible-name" translatable="yes">First Icon Caption</property>
+                                  </object>
+                                </child>
                               </object>
                               <packing>
                                 <property name="expand">False</property>
@@ -1320,6 +1325,11 @@
                               <object class="GtkComboBoxText" id="captions_1_combobox">
                                 <property name="visible">True</property>
                                 <property name="can-focus">False</property>
+                                <child internal-child="accessible">
+                                  <object class="AtkObject" id="captions_1_combobox-atkobject">
+                                    <property name="AtkObject::accessible-name" translatable="yes">Second Icon Caption</property>
+                                  </object>
+                                </child>
                               </object>
                               <packing>
                                 <property name="expand">False</property>
@@ -1353,6 +1363,11 @@
                               <object class="GtkComboBoxText" id="captions_2_combobox">
                                 <property name="visible">True</property>
                                 <property name="can-focus">False</property>
+                                <child internal-child="accessible">
+                                  <object class="AtkObject" id="captions_2_combobox-atkobject">
+                                    <property name="AtkObject::accessible-name" translatable="yes">Third Icon Caption</property>
+                                  </object>
+                                </child>
                               </object>
                               <packing>
                                 <property name="expand">False</property>
@@ -2470,6 +2485,7 @@
                     <property name="label" translatable="yes">&lt;b&gt;Available _Extensions:&lt;/b&gt;</property>
                     <property name="use-markup">True</property>
                     <property name="use-underline">True</property>
+                    <property name="mnemonic-widget">extension_view</property>
                     <property name="xalign">0</property>
                   </object>
                   <packing>
