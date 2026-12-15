@@ -637,7 +637,8 @@ caja_file_new_from_info (CajaDirectory *directory,
 	g_return_val_if_fail (CAJA_IS_DIRECTORY (directory), NULL);
 	g_return_val_if_fail (info != NULL, NULL);
 
-	mime_type = g_file_info_get_content_type (info);
+	mime_type = g_file_info_get_attribute_string (info,
+						      G_FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE);
 	if (mime_type &&
 	    strcmp (mime_type, CAJA_SAVED_SEARCH_MIMETYPE) == 0) {
 		g_file_info_set_file_type (info, G_FILE_TYPE_DIRECTORY);
@@ -2121,6 +2122,7 @@ update_info_internal (CajaFile *file,
 	const char *trash_orig_path;
 	const char *group, *owner, *owner_real;
 	gboolean free_owner, free_group;
+	const char *edit_name;
 
 	if (file->details->is_gone) {
 		return FALSE;
@@ -2146,9 +2148,11 @@ update_info_internal (CajaFile *file,
 	}
 	file->details->got_file_info = TRUE;
 
+	edit_name = g_file_info_get_attribute_string (info,
+						      G_FILE_ATTRIBUTE_STANDARD_EDIT_NAME);
 	changed |= caja_file_set_display_name (file,
 						  g_file_info_get_display_name (info),
-						  g_file_info_get_edit_name (info),
+						  edit_name,
 						  FALSE);
 
 	file_type = g_file_info_get_file_type (info);
@@ -2185,14 +2189,17 @@ update_info_internal (CajaFile *file,
 		}
 	}
 
-	is_symlink = g_file_info_get_is_symlink (info);
+	is_symlink = g_file_info_get_attribute_boolean (info,
+							G_FILE_ATTRIBUTE_STANDARD_IS_SYMLINK);
 	if (file->details->is_symlink != is_symlink) {
 		changed = TRUE;
 	}
 	file->details->is_symlink = (is_symlink != FALSE);
 
-	is_hidden = g_file_info_get_is_hidden (info);
-	is_backup = g_file_info_get_is_backup (info);
+	is_hidden = g_file_info_get_attribute_boolean (info,
+						       G_FILE_ATTRIBUTE_STANDARD_IS_HIDDEN);
+	is_backup = g_file_info_get_attribute_boolean (info,
+						       G_FILE_ATTRIBUTE_STANDARD_IS_BACKUP);
 	if (file->details->is_hidden != is_hidden ||
 	    file->details->is_backup != is_backup) {
 		changed = TRUE;
@@ -2460,7 +2467,8 @@ update_info_internal (CajaFile *file,
 		file->details->symlink_name = g_strdup (symlink_name);
 	}
 
-	mime_type = g_file_info_get_content_type (info);
+	mime_type = g_file_info_get_attribute_string (info,
+						      G_FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE);
 	if (mime_type == NULL) {
 		mime_type = g_file_info_get_attribute_string (info, G_FILE_ATTRIBUTE_STANDARD_FAST_CONTENT_TYPE);
 	}
