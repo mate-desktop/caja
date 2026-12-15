@@ -410,6 +410,8 @@ caja_mime_application_chooser_init (CajaMimeApplicationChooser *chooser)
 
     gtk_container_add (GTK_CONTAINER (scrolled),
                        chooser->details->treeview);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (chooser->details->label),
+                                   chooser->details->treeview);
 
     box = gtk_button_box_new (GTK_ORIENTATION_HORIZONTAL);
     gtk_box_set_spacing (GTK_BOX (box), 6);
