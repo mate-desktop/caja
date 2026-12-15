@@ -1013,6 +1013,7 @@ caja_connect_server_dialog_init (CajaConnectServerDialog *dialog)
     gtk_entry_set_activates_default (GTK_ENTRY (dialog->details->share_entry), TRUE);
     gtk_grid_attach_next_to (GTK_GRID (grid), dialog->details->share_entry, label,
                              GTK_POS_RIGHT, 1, 1);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (label), dialog->details->share_entry);
 
     bind_visibility (dialog, dialog->details->share_entry, label);
 
@@ -1026,6 +1027,7 @@ caja_connect_server_dialog_init (CajaConnectServerDialog *dialog)
     gtk_entry_set_activates_default (GTK_ENTRY (dialog->details->folder_entry), TRUE);
     gtk_grid_attach_next_to (GTK_GRID (grid), dialog->details->folder_entry, label,
                              GTK_POS_RIGHT, 1, 1);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (label), dialog->details->folder_entry);
     gtk_widget_show (dialog->details->folder_entry);
 
     /* user details label */
@@ -1058,6 +1060,7 @@ caja_connect_server_dialog_init (CajaConnectServerDialog *dialog)
     gtk_entry_set_activates_default (GTK_ENTRY (dialog->details->domain_entry), TRUE);
     gtk_grid_attach_next_to (GTK_GRID (grid), dialog->details->domain_entry, label,
                              GTK_POS_RIGHT, 1, 1);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (label), dialog->details->domain_entry);
 
     bind_visibility (dialog, dialog->details->domain_entry, label);
 
@@ -1070,6 +1073,7 @@ caja_connect_server_dialog_init (CajaConnectServerDialog *dialog)
     gtk_entry_set_activates_default (GTK_ENTRY (dialog->details->user_entry), TRUE);
     gtk_grid_attach_next_to (GTK_GRID (grid), dialog->details->user_entry, label,
                              GTK_POS_RIGHT, 1, 1);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (label), dialog->details->user_entry);
 
     bind_visibility (dialog, dialog->details->user_entry, label);
 
@@ -1083,6 +1087,7 @@ caja_connect_server_dialog_init (CajaConnectServerDialog *dialog)
     gtk_entry_set_visibility (GTK_ENTRY (dialog->details->password_entry), FALSE);
     gtk_grid_attach_next_to (GTK_GRID (grid), dialog->details->password_entry, label,
                              GTK_POS_RIGHT, 1, 1);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (label), dialog->details->password_entry);
 
     bind_visibility (dialog, dialog->details->password_entry, label);
 
@@ -1110,6 +1115,7 @@ caja_connect_server_dialog_init (CajaConnectServerDialog *dialog)
 
     dialog->details->name_entry = gtk_entry_new ();
     gtk_box_pack_start (GTK_BOX (hbox), dialog->details->name_entry, TRUE, TRUE, 0);
+    gtk_label_set_mnemonic_widget (GTK_LABEL (label), dialog->details->name_entry);
 
     gtk_widget_show_all (vbox);
 
