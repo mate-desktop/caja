@@ -245,7 +245,7 @@ action_close_window_slot_callback (GtkAction *action,
     window = CAJA_WINDOW (user_data);
     slot = caja_window_get_active_slot (window);
 
-    caja_window_slot_close (slot);
+    caja_window_slot_close_from_ui (slot);
 }
 
 static void

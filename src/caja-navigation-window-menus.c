@@ -620,6 +620,13 @@ action_new_tab_callback (GtkAction *action,
 }
 
 static void
+action_reopen_closed_tab_callback (GtkAction *action,
+                                   gpointer user_data)
+{
+    caja_navigation_window_reopen_closed_tab (CAJA_NAVIGATION_WINDOW (user_data));
+}
+
+static void
 action_folder_window_callback (GtkAction *action,
                                gpointer user_data)
 {
@@ -836,6 +843,10 @@ static const GtkActionEntry navigation_entries[] =
     /* name, icon name, label */ { "New Tab", "tab-new", N_("New _Tab"),
         "<control>T", N_("Open another tab for the displayed location"),
         G_CALLBACK (action_new_tab_callback)
+    },
+    /* name, icon name, label */ { "Reopen Closed Tab", NULL, N_("Reopen Closed Tab"),
+        "<control><shift>T", N_("Reopen the last closed tab in this window"),
+        G_CALLBACK (action_reopen_closed_tab_callback)
     },
     /* name, icon name, label */ { "Folder Window", "folder", N_("Open Folder W_indow"),
         NULL, N_("Open a folder window for the displayed location"),

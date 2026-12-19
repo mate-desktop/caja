@@ -102,6 +102,10 @@ void     caja_navigation_window_back_or_forward      (CajaNavigationWindow *wind
         gboolean                  back,
         guint                     distance,
         gboolean                  new_tab);
+void     caja_navigation_window_remember_closed_tab  (CajaNavigationWindow *window,
+                                                       CajaWindowSlot       *slot);
+void     caja_navigation_window_clear_closed_tabs    (CajaNavigationWindow *window);
+void     caja_navigation_window_reopen_closed_tab    (CajaNavigationWindow *window);
 void     caja_navigation_window_show_search          (CajaNavigationWindow *window);
 void     caja_navigation_window_unset_focus_widget   (CajaNavigationWindow *window);
 void     caja_navigation_window_hide_search          (CajaNavigationWindow *window);
