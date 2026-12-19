@@ -121,6 +121,12 @@ struct _CajaDirectoryPrivate
 
     GList *new_files_in_progress; /* list of NewFilesState * */
 
+    /* Basenames whose delete notification reached caja before their CajaFile
+     * was created. Populated only while the add pipeline has work pending;
+     * cleared when the pipeline drains, the name is added again, or the
+     * directory is reloaded. Main thread only. */
+    GHashTable *pending_deletions;
+
     DirectoryCountState *count_in_progress;
 
     CajaFile *deep_count_file;
@@ -226,6 +232,9 @@ void               caja_directory_add_file                        (CajaDirectory
         CajaFile              *file);
 void               caja_directory_remove_file                     (CajaDirectory         *directory,
         CajaFile              *file);
+gboolean           caja_directory_has_pending_deletion            (CajaDirectory         *directory,
+        const char                *name);
+void               caja_directory_clear_pending_deletions         (CajaDirectory         *directory);
 FileMonitors *     caja_directory_remove_file_monitors            (CajaDirectory         *directory,
         CajaFile              *file);
 void               caja_directory_add_file_monitors               (CajaDirectory         *directory,
