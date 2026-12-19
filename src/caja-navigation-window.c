@@ -73,6 +73,7 @@
 #include "caja-navigation-window-pane.h"
 
 #define MAX_TITLE_LENGTH 180
+#define MAX_CLOSED_TABS 20
 
 #define MENU_PATH_BOOKMARKS_PLACEHOLDER			"/MenuBar/Other Menus/Bookmarks/Bookmarks Placeholder"
 
@@ -658,6 +659,7 @@ caja_navigation_window_finalize (GObject *object)
     window = CAJA_NAVIGATION_WINDOW (object);
 
     caja_navigation_window_remove_go_menu_callback (window);
+    caja_navigation_window_clear_closed_tabs (window);
 
     g_signal_handlers_disconnect_by_func (caja_preferences,
                                           always_use_browser_changed,
@@ -672,6 +674,63 @@ caja_navigation_window_finalize (GObject *object)
 /*
  * Main API
  */
+
+void
+caja_navigation_window_clear_closed_tabs (CajaNavigationWindow *window)
+{
+    GQueue *locations = &window->details->closed_tab_locations;
+
+    while (!g_queue_is_empty (locations))
+        g_object_unref (g_queue_pop_head (locations));
+}
+
+void
+caja_navigation_window_remember_closed_tab (CajaNavigationWindow *window,
+                                            CajaWindowSlot       *slot)
+{
+    GQueue *locations = &window->details->closed_tab_locations;
+    GFile *location = caja_window_slot_get_location (slot);
+
+    if (location == NULL)
+        return;
+
+    /* Unsaved searches have a transient location tied to their view. */
+    if (g_file_has_uri_scheme (location, "x-caja-search"))
+    {
+        g_object_unref (location);
+        return;
+    }
+
+    g_queue_push_head (locations, location);
+    if (g_queue_get_length (locations) > MAX_CLOSED_TABS)
+        g_object_unref (g_queue_pop_tail (locations));
+}
+
+void
+caja_navigation_window_reopen_closed_tab (CajaNavigationWindow *window)
+{
+    CajaWindow *base_window = CAJA_WINDOW (window);
+    CajaWindowPane *pane = caja_window_get_active_pane (base_window);
+    CajaWindowOpenSlotFlags flags = 0;
+    CajaWindowSlot *slot;
+    GFile *location;
+
+    if (pane == NULL)
+        return;
+
+    location = g_queue_pop_head (&window->details->closed_tab_locations);
+    if (location == NULL)
+        return;
+
+    if (g_settings_get_enum (caja_preferences, CAJA_PREFERENCES_NEW_TAB_POSITION) ==
+        CAJA_NEW_TAB_POSITION_END)
+        flags = CAJA_WINDOW_OPEN_SLOT_APPEND;
+
+    slot = caja_window_open_slot (pane, flags);
+    caja_window_set_active_slot (base_window, slot);
+    caja_window_slot_go_to (slot, location, FALSE);
+    g_object_unref (location);
+}
 
 void
 caja_navigation_window_add_sidebar_panel (CajaNavigationWindow *window,
