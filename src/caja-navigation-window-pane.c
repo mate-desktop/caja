@@ -381,7 +381,7 @@ notebook_popup_menu_close_cb (GtkMenuItem *menuitem,
 
     pane = CAJA_WINDOW_PANE (user_data);
     slot = pane->active_slot;
-    caja_window_slot_close (slot);
+    caja_window_slot_close_from_ui (slot);
 }
 
 static void
@@ -455,7 +455,7 @@ notebook_tab_close_requested (CajaNotebook *notebook,
                               CajaWindowSlot *slot,
                               CajaWindowPane *pane)
 {
-    caja_window_pane_slot_close (pane, slot);
+    caja_window_slot_close_from_ui (slot);
 }
 
 static gboolean
@@ -478,7 +478,7 @@ notebook_button_press_cb (GtkWidget *widget,
 
         wpane = CAJA_WINDOW_PANE (pane);
         slot = wpane->active_slot;
-        caja_window_slot_close (slot);
+        caja_window_slot_close_from_ui (slot);
 
         return FALSE;
     }

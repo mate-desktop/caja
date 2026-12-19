@@ -128,6 +128,7 @@ GFile * caja_window_slot_get_location		   (CajaWindowSlot *slot);
 char *  caja_window_slot_get_location_uri		   (CajaWindowSlot *slot);
 
 void    caja_window_slot_close			   (CajaWindowSlot *slot);
+void    caja_window_slot_close_from_ui              (CajaWindowSlot *slot);
 void    caja_window_slot_reload			   (CajaWindowSlot *slot);
 
 void			caja_window_slot_open_location	      (CajaWindowSlot	*slot,

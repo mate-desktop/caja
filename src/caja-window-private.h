@@ -97,6 +97,8 @@ struct _CajaNavigationWindowPrivate
     GtkWidget *content_box;
     GtkActionGroup *navigation_action_group; /* owned by ui_manager */
 
+    GQueue closed_tab_locations;
+
     GtkSizeGroup *header_size_group;
 
     /* Side Pane */

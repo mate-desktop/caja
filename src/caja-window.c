@@ -1049,6 +1049,19 @@ caja_window_slot_close (CajaWindowSlot *slot)
     caja_window_pane_slot_close (slot->pane, slot);
 }
 
+void
+caja_window_slot_close_from_ui (CajaWindowSlot *slot)
+{
+    CajaWindowPane *pane = slot->pane;
+    CajaWindow *window = pane->window;
+
+    if (CAJA_IS_NAVIGATION_WINDOW (window) &&
+        (pane->slots->next != NULL || window->details->panes->next != NULL))
+        caja_navigation_window_remember_closed_tab (CAJA_NAVIGATION_WINDOW (window), slot);
+
+    caja_window_slot_close (slot);
+}
+
 static void
 caja_window_realize (GtkWidget *widget)
 {
@@ -1917,6 +1930,7 @@ caja_forget_history (void)
                 }
             }
 
+            caja_navigation_window_clear_closed_tabs (window);
             caja_navigation_window_allow_back (window, FALSE);
             caja_navigation_window_allow_forward (window, FALSE);
         }
