@@ -513,7 +513,7 @@ visit_directory (GFile *dir, SearchThreadData *data)
 
     while ((info = g_file_enumerator_next_file (enumerator, data->cancellable, NULL)) != NULL)
     {
-        if (g_file_info_get_is_hidden (info) && !data->search_hidden_files)
+        if (g_file_info_get_attribute_boolean (info, G_FILE_ATTRIBUTE_STANDARD_IS_HIDDEN) && !data->search_hidden_files)
         {
             goto next;
         }
@@ -603,7 +603,8 @@ visit_directory (GFile *dir, SearchThreadData *data)
         child = g_file_get_child (dir, g_file_info_get_name (info));
 
         if (hit && data->contained_text) {
-            mime_type = g_file_info_get_content_type (info);
+            mime_type = g_file_info_get_attribute_string (info,
+                                                          G_FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE);
 
             if (g_content_type_is_mime_type (mime_type, "text/plain") ||
                 g_content_type_equals (mime_type, "application/vnd.oasis.opendocument.text") ||
