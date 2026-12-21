@@ -880,11 +880,16 @@ caja_navigation_window_show_search (CajaNavigationWindow *window)
     }
 
     caja_search_bar_grab_focus (CAJA_SEARCH_BAR (pane->search_bar));
+    caja_window_slot_info_set_status (caja_window_get_active_slot (CAJA_WINDOW (window)),
+                                      _("Enter the name of the file or folder you are looking for. "
+                                      "This can also be a partial name or file extension. "
+                                      "You can then set additional search filters, such as text content or a date."));
 }
 
 void
 caja_navigation_window_hide_search (CajaNavigationWindow *window)
 {
+    caja_window_slot_info_set_status (caja_window_get_active_slot (CAJA_WINDOW (window)), "");
     CajaNavigationWindowPane *pane = CAJA_NAVIGATION_WINDOW_PANE (CAJA_WINDOW (window)->details->active_pane);
     if (caja_navigation_window_pane_search_bar_showing (pane))
     {
