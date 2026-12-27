@@ -844,7 +844,7 @@ static const GtkActionEntry navigation_entries[] =
         "<control>T", N_("Open another tab for the displayed location"),
         G_CALLBACK (action_new_tab_callback)
     },
-    /* name, icon name, label */ { "Reopen Closed Tab", NULL, N_("Reopen Closed Tab"),
+    /* name, icon name, label */ { "Reopen Closed Tab", NULL, N_("_Reopen Closed Tab"),
         "<control><shift>T", N_("Reopen the last closed tab in this window"),
         G_CALLBACK (action_reopen_closed_tab_callback)
     },
@@ -1057,6 +1057,9 @@ caja_navigation_window_initialize_actions (CajaNavigationWindow *window)
     G_GNUC_BEGIN_IGNORE_DEPRECATIONS;
     action = gtk_action_group_get_action (action_group, CAJA_ACTION_SEARCH);
     g_object_set (action, "short_label", _("_Search"), NULL);
+
+    action = gtk_action_group_get_action (action_group, "Reopen Closed Tab");
+    gtk_action_set_sensitive (action, FALSE);
 
     action = gtk_action_group_get_action (action_group, "ShowSearch");
     gtk_action_set_sensitive (action, TRUE);
