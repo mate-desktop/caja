@@ -691,6 +691,9 @@ caja_navigation_window_remember_closed_tab (CajaNavigationWindow *window,
     GQueue *locations = &window->details->closed_tab_locations;
     GFile *location = caja_window_slot_get_location (slot);
 
+    if (location == NULL && slot->pending_location != NULL)
+        location = g_object_ref (slot->pending_location);
+
     if (location == NULL)
         return;
 
