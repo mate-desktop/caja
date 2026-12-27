@@ -82,6 +82,7 @@ static gboolean mouse_extra_buttons = TRUE;
 static int mouse_forward_button = 9;
 static int mouse_back_button = 8;
 
+static void clear_closed_tab_locations               (CajaNavigationWindow *window);
 static void add_sidebar_panels                       (CajaNavigationWindow *window);
 static void side_panel_image_changed_callback        (CajaSidebar          *side_panel,
         gpointer                  callback_data);
@@ -659,7 +660,7 @@ caja_navigation_window_finalize (GObject *object)
     window = CAJA_NAVIGATION_WINDOW (object);
 
     caja_navigation_window_remove_go_menu_callback (window);
-    caja_navigation_window_clear_closed_tabs (window);
+    clear_closed_tab_locations (window);
 
     g_signal_handlers_disconnect_by_func (caja_preferences,
                                           always_use_browser_changed,
@@ -675,13 +676,33 @@ caja_navigation_window_finalize (GObject *object)
  * Main API
  */
 
-void
-caja_navigation_window_clear_closed_tabs (CajaNavigationWindow *window)
+static void
+clear_closed_tab_locations (CajaNavigationWindow *window)
 {
     GQueue *locations = &window->details->closed_tab_locations;
 
     while (!g_queue_is_empty (locations))
         g_object_unref (g_queue_pop_head (locations));
+}
+
+static void
+update_reopen_closed_tab_action (CajaNavigationWindow *window)
+{
+    GtkAction *action;
+
+    G_GNUC_BEGIN_IGNORE_DEPRECATIONS;
+    action = gtk_action_group_get_action (window->details->navigation_action_group,
+                                          "Reopen Closed Tab");
+    gtk_action_set_sensitive (action,
+                              !g_queue_is_empty (&window->details->closed_tab_locations));
+    G_GNUC_END_IGNORE_DEPRECATIONS;
+}
+
+void
+caja_navigation_window_clear_closed_tabs (CajaNavigationWindow *window)
+{
+    clear_closed_tab_locations (window);
+    update_reopen_closed_tab_action (window);
 }
 
 void
@@ -707,6 +728,8 @@ caja_navigation_window_remember_closed_tab (CajaNavigationWindow *window,
     g_queue_push_head (locations, location);
     if (g_queue_get_length (locations) > MAX_CLOSED_TABS)
         g_object_unref (g_queue_pop_tail (locations));
+
+    update_reopen_closed_tab_action (window);
 }
 
 void
@@ -725,6 +748,7 @@ caja_navigation_window_reopen_closed_tab (CajaNavigationWindow *window)
     if (location == NULL)
         return;
 
+    update_reopen_closed_tab_action (window);
     if (g_settings_get_enum (caja_preferences, CAJA_PREFERENCES_NEW_TAB_POSITION) ==
         CAJA_NEW_TAB_POSITION_END)
         flags = CAJA_WINDOW_OPEN_SLOT_APPEND;
