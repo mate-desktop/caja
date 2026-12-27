@@ -1480,13 +1480,33 @@ caja_navigation_window_split_view_off (CajaNavigationWindow *window)
 
     active_pane = win->details->active_pane;
 
-    /* delete all panes except the first (main) pane */
+    /* Keep the active pane and remember tabs from the others. */
     for (l = win->details->panes; l != NULL; l = next)
     {
         next = l->next;
         pane = l->data;
         if (pane != active_pane)
         {
+            GtkNotebook *notebook;
+            int page_num;
+
+            notebook = GTK_NOTEBOOK (CAJA_NAVIGATION_WINDOW_PANE (pane)->notebook);
+            /* Push in reverse tab order so reopening follows the tab strip. */
+            for (page_num = gtk_notebook_get_n_pages (notebook) - 1;
+                 page_num >= 0; page_num--)
+            {
+                GtkWidget *page;
+                CajaWindowSlot *slot;
+
+                page = gtk_notebook_get_nth_page (notebook, page_num);
+                slot = caja_window_pane_get_slot_for_content_box (pane, page);
+                if (slot != NULL && slot != pane->active_slot)
+                    caja_navigation_window_remember_closed_tab (window, slot);
+            }
+            /* Reopen the discarded pane's last active tab first. */
+            if (pane->active_slot != NULL)
+                caja_navigation_window_remember_closed_tab (window, pane->active_slot);
+
             caja_window_close_pane (pane);
         }
     }
