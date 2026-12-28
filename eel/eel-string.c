@@ -212,6 +212,7 @@ eel_str_middle_truncate (const char *string,
     guint length;
     guint num_left_chars;
     guint num_right_chars;
+    guint string_bytes;
 
     const char delimter[] = "...";
     const guint delimter_length = strlen (delimter);
@@ -243,11 +244,12 @@ eel_str_middle_truncate (const char *string,
     num_left_chars = (truncate_length - delimter_length) / 2;
     num_right_chars = truncate_length - num_left_chars - delimter_length;
 
-    truncated = g_new (char, strlen (string) + 1);
+    string_bytes = strlen (string) + 1;
+    truncated = g_new (char, string_bytes);
 
     g_utf8_strncpy (truncated, string, num_left_chars);
-    g_strlcat (truncated, delimter, (truncate_length + 1));
-    g_strlcat (truncated, g_utf8_offset_to_pointer  (string, length - num_right_chars), (truncate_length + 1));
+    g_strlcat (truncated, delimter, string_bytes);
+    g_strlcat (truncated, g_utf8_offset_to_pointer  (string, length - num_right_chars), string_bytes);
 
     return truncated;
 }
