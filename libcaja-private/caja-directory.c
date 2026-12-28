@@ -116,6 +116,8 @@ caja_directory_init (CajaDirectory *directory)
 {
     directory->details = caja_directory_get_instance_private (directory);
     directory->details->file_hash = g_hash_table_new (g_str_hash, g_str_equal);
+    directory->details->pending_deletions =
+        g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
     directory->details->high_priority_queue = caja_file_queue_new ();
     directory->details->low_priority_queue = caja_file_queue_new ();
     directory->details->extension_queue = caja_file_queue_new ();
@@ -192,6 +194,7 @@ caja_directory_finalize (GObject *object)
 
     g_assert (directory->details->file_list == NULL);
     g_hash_table_destroy (directory->details->file_hash);
+    g_clear_pointer (&directory->details->pending_deletions, g_hash_table_destroy);
 
     caja_file_queue_destroy (directory->details->high_priority_queue);
     caja_file_queue_destroy (directory->details->low_priority_queue);
@@ -858,6 +861,41 @@ collect_parent_directories (GHashTable *hash_table, CajaDirectory *directory)
     }
 }
 
+static void
+add_pending_deletion (CajaDirectory *directory, const char *name)
+{
+    if (name != NULL)
+    {
+        g_hash_table_add (directory->details->pending_deletions, g_strdup (name));
+    }
+}
+
+static void
+remove_pending_deletion (CajaDirectory *directory, const char *name)
+{
+    if (name != NULL)
+    {
+        g_hash_table_remove (directory->details->pending_deletions, name);
+    }
+}
+
+gboolean
+caja_directory_has_pending_deletion (CajaDirectory *directory, const char *name)
+{
+    g_return_val_if_fail (CAJA_IS_DIRECTORY (directory), FALSE);
+
+    return name != NULL &&
+           g_hash_table_contains (directory->details->pending_deletions, name);
+}
+
+void
+caja_directory_clear_pending_deletions (CajaDirectory *directory)
+{
+    g_return_if_fail (CAJA_IS_DIRECTORY (directory));
+
+    g_hash_table_remove_all (directory->details->pending_deletions);
+}
+
 void
 caja_directory_notify_files_added (GList *files)
 {
@@ -912,6 +950,14 @@ caja_directory_notify_files_added (GList *files)
         {
             caja_directory_unref (directory);
             continue;
+        }
+
+        /* A new file with this name supersedes any pending deletion record
+         * kept for the name. */
+        {
+            char *name = g_file_get_basename (location);
+            remove_pending_deletion (directory, name);
+            g_free (name);
         }
 
         file = caja_file_get_existing (location);
@@ -1011,7 +1057,6 @@ caja_directory_notify_files_removed (GList *files)
         if (directory != NULL)
         {
             collect_parent_directories (parent_directories, directory);
-            caja_directory_unref (directory);
         }
 
         /* Find the file. */
@@ -1024,7 +1069,26 @@ caja_directory_notify_files_removed (GList *files)
                                      file->details->directory,
                                      caja_file_ref (file));
         }
+        else if (file == NULL &&
+                 directory != NULL &&
+                 caja_directory_is_file_list_monitored (directory) &&
+                 (directory->details->new_files_in_progress != NULL ||
+                  directory->details->pending_file_info != NULL))
+        {
+            /* The delete arrived before the CajaFile existed, so the
+             * notification was dropped. Remember the name until the add
+             * pipeline reaches it (caja_directory_has_pending_deletion());
+             * no second delete notification will arrive. */
+            char *name = g_file_get_basename (location);
+            add_pending_deletion (directory, name);
+            g_free (name);
+        }
         caja_file_unref (file);
+
+        if (directory != NULL)
+        {
+            caja_directory_unref (directory);
+        }
     }
     /* Now send out the changed signals. */
     g_hash_table_foreach (changed_lists, call_files_changed_unref_free_list, NULL);

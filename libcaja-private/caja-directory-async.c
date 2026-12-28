@@ -622,6 +622,10 @@ new_files_cancel (CajaDirectory *directory)
         g_list_free (directory->details->new_files_in_progress);
         directory->details->new_files_in_progress = NULL;
     }
+
+    /* All queries are cancelled, so no callback will create a CajaFile for
+     * this directory. */
+    caja_directory_clear_pending_deletions (directory);
 }
 
 static int
@@ -954,6 +958,14 @@ dequeue_pending_idle_callback (gpointer callback_data)
 
         name = g_file_info_get_name (file_info);
 
+        /* The delete notification for this name reached caja before the
+         * CajaFile was created and was dropped. Skip creating the object:
+         * the file is gone and no second delete notification will arrive. */
+        if (caja_directory_has_pending_deletion (directory, name))
+        {
+            continue;
+        }
+
         /* Update the file count. */
         /* FIXME bugzilla.gnome.org 45063: This could count a
          * file twice if we get it from both load_directory
@@ -1065,6 +1077,13 @@ dequeue_pending_idle_callback (gpointer callback_data)
 drain:
     g_list_free_full (pending_file_info, g_object_unref);
 
+    /* This batch of pending info is processed. Once no new-file query is
+     * still running, the pending deletion records have served their purpose. */
+    if (directory->details->new_files_in_progress == NULL)
+    {
+        caja_directory_clear_pending_deletions (directory);
+    }
+
     /* Get the state machine running again. */
     caja_directory_async_state_changed (directory);
 
@@ -1148,6 +1167,13 @@ file_list_cancel (CajaDirectory *directory)
     {
 	g_list_free_full (directory->details->pending_file_info, g_object_unref);
         directory->details->pending_file_info = NULL;
+    }
+
+    /* Pending info is discarded, and without a running new-file query no
+     * further CajaFile will be created for this directory. */
+    if (directory->details->new_files_in_progress == NULL)
+    {
+        caja_directory_clear_pending_deletions (directory);
     }
 }
 
@@ -1577,11 +1603,21 @@ new_files_state_unref (NewFilesState *state)
 
     if (state->count == 0)
     {
-        if (state->directory)
+        CajaDirectory *directory = state->directory;
+
+        if (directory != NULL)
         {
-            state->directory->details->new_files_in_progress =
-                g_list_remove (state->directory->details->new_files_in_progress,
+            directory->details->new_files_in_progress =
+                g_list_remove (directory->details->new_files_in_progress,
                                state);
+
+            /* The last new-file query finished. With no pending info left,
+             * the add pipeline is drained. */
+            if (directory->details->new_files_in_progress == NULL &&
+                directory->details->pending_file_info == NULL)
+            {
+                caja_directory_clear_pending_deletions (directory);
+            }
         }
 
         g_object_unref (state->cancellable);
@@ -2331,6 +2367,10 @@ start_monitoring_file_list (CajaDirectory *directory)
     {
         return;
     }
+
+    /* A full directory load reflects the current disk contents, so clear
+     * deletion records that predate it. */
+    caja_directory_clear_pending_deletions (directory);
 
     mark_all_files_unconfirmed (directory);
 
