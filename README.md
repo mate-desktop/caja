@@ -27,6 +27,12 @@ sudo apt install caja
 sudo dnf install caja
 ```
 
+### openSUSE
+
+```bash
+sudo zypper install caja
+```
+
 ## Building
 
 ### Source
