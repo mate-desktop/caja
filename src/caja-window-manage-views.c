@@ -933,9 +933,9 @@ begin_location_change (CajaWindowSlot *slot,
         if (parent != NULL) {
             is_need_free_selection = TRUE;
             new_selection = g_list_prepend (NULL, g_object_ref(from_folder));
+            g_object_unref (parent);
         }
         g_object_unref (from_folder);
-        g_object_unref (parent);
     }
 
     window = slot->pane->window;

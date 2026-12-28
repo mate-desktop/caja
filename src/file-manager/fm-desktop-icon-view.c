@@ -608,60 +608,6 @@ fm_desktop_icon_view_class_init (FMDesktopIconViewClass *class)
     FM_ICON_VIEW_CLASS (class)->position_from_view = real_position_from_view;
 }
 
-/*This code is only reached when running on x11*/
-static void
-fm_desktop_icon_view_handle_middle_click (CajaIconContainer *icon_container,
-        GdkEventButton *event,
-        FMDesktopIconView *desktop_icon_view)
-{
-    XButtonEvent x_event;
-    GdkDevice *keyboard = NULL, *pointer = NULL;
-    GdkSeat *seat;
-    GdkDisplay *display;
-
-    seat = gdk_display_get_default_seat (gtk_widget_get_display (GTK_WIDGET (icon_container)));
-    pointer = gdk_seat_get_pointer (seat);
-    keyboard = gdk_seat_get_keyboard (seat);
-
-    /* During a mouse click we have the pointer and keyboard grab.
-     * We will send a fake event to the root window which will cause it
-     * to try to get the grab so we need to let go ourselves.
-     */
-
-    if (pointer != NULL) {
-            gdk_seat_ungrab (seat);
-    }
-
-    if (keyboard != NULL) {
-            gdk_seat_ungrab (seat);
-    }
-
-    /* Stop the event because we don't want anyone else dealing with it. */
-    display = gtk_widget_get_display (GTK_WIDGET (icon_container));
-    gdk_display_flush (display);
-    g_signal_stop_emission_by_name (icon_container, "middle_click");
-
-    /* build an X event to represent the middle click. */
-    x_event.type = ButtonPress;
-    x_event.send_event = True;
-    x_event.display = GDK_DISPLAY_XDISPLAY (gdk_display_get_default ());
-    x_event.window = GDK_ROOT_WINDOW ();
-    x_event.root = GDK_ROOT_WINDOW ();
-    x_event.subwindow = 0;
-    x_event.time = event->time;
-    x_event.x = event->x;
-    x_event.y = event->y;
-    x_event.x_root = event->x_root;
-    x_event.y_root = event->y_root;
-    x_event.state = event->state;
-    x_event.button = event->button;
-    x_event.same_screen = True;
-
-    /* Send it to the root window, the window manager will handle it. */
-    XSendEvent (GDK_DISPLAY_XDISPLAY (gdk_display_get_default ()), GDK_ROOT_WINDOW (), True,
-                ButtonPressMask, (XEvent *) &x_event);
-}
-
 #ifdef HAVE_MATE_MONITOR_INFO
 static void
 desktop_update_workarea_margins (FMDesktopIconView *icon_view)
@@ -1018,13 +964,6 @@ fm_desktop_icon_view_init (FMDesktopIconView *desktop_icon_view)
                                          gtk_widget_get_direction (GTK_WIDGET(icon_container)) == GTK_TEXT_DIR_RTL ?
                                          CAJA_ICON_LAYOUT_T_B_R_L :
                                          CAJA_ICON_LAYOUT_T_B_L_R);
-
-    /*Handle the middle click on x11 */
-    if (GDK_IS_X11_DISPLAY (gdk_display_get_default ()))
-    {
-        g_signal_connect_object (desktop_icon_view, "middle_click",
-                                 G_CALLBACK (fm_desktop_icon_view_handle_middle_click), desktop_icon_view, 0);
-    }
 
     g_signal_connect_object (desktop_icon_view, "realize",
                              G_CALLBACK (realized_callback), desktop_icon_view, 0);
